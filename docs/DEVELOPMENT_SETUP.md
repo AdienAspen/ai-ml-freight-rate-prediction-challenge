@@ -1,6 +1,6 @@
 # Development Setup
 
-Use Python 3.12 and uv. The Spotter package remains at its original paths. Keep the provided `requirements.txt` for the scorer. Its three dependency ranges are also included in `pyproject.toml`, alongside the modeling dependencies. The lockfile records the versions used by the project.
+Use Python 3.12 and uv. Keep the supplied input files at the documented paths. Keep the provided `requirements.txt` for the scorer. Its three dependency ranges are also included in `pyproject.toml`, alongside the modeling dependencies. The lockfile records the versions used by the project.
 
 ## Create the environment
 
@@ -17,9 +17,9 @@ For optional local settings, copy `.env.example` to `.env`. Pass `--env-file .en
 
 ## Project layout
 
-- `data/` contains the original Spotter CSVs. Use `data/processed/` for derived data.
+- `data/` contains the supplied input CSVs. Use `data/processed/` for derived data.
 - `notebooks/` is for exploration and `scripts/` is for reproducible runs.
-- `outputs/` is for generated tables, figures, and models. Save the submission report in `reports/`.
+- `outputs/` is for generated tables, figures, and models. Keep local reports in `reports/`.
 - The [README](../README.md) lists the full reproduction workflow.
 
 With the fitted model saved in `outputs/`, generate both prediction files and run the supplied scorer through the locked environment. The scorer writes `scorer_results/candidate_december.png`.

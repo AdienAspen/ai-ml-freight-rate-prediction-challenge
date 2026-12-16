@@ -1,27 +1,45 @@
-# Freight Rate Prediction Challenge
+# Freight Rate Prediction
 
-Estimate the total posted freight rate in USD for each load. The selected model is depth-4 CatBoost. It was compared with Ridge, degree-2 polynomial Ridge, and a generalized additive model using a main validation layer and four expanding forward folds.
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-2B5B84)](.python-version)
+[![Dependencies locked with uv](https://img.shields.io/badge/dependencies-uv%20lock-44546A)](uv.lock)
+[![CatBoost depth 4](https://img.shields.io/badge/model-CatBoost%20depth%204-16655E)](scripts/refit_final_model.py)
+
+Predict the total posted freight rate in USD for each load. The pipeline compares four regression models with chronological validation and refits depth-4 CatBoost on the full labeled history. It generates batch quotes and daily estimates for a fixed December route, then verifies both CSVs and plots the December quotes.
+
+## Workflow
+
+```mermaid
+flowchart LR
+    A["Freight load data"] --> B["Temporal model comparison"]
+    B --> C["Final CatBoost refit"]
+    C --> D["Batch and December quotes"]
+    D --> E["CSV checks and chart"]
+```
+
+## Model selection
+
+Ridge, degree-2 polynomial Ridge, a generalized additive model, and CatBoost share the same validation splits. The main layer trains on January through August and validates on September and October. Four expanding forward folds check whether the model ranking holds across periods.
+
+The comparison ranks models by mean absolute error (MAE) in USD, tracks large misses with root mean squared error (RMSE), and compares the two leading models on the same loads. The evaluation scripts write fold-level metrics to `outputs/model_comparison.json` and paired results to `outputs/paired_model_comparison.json`.
 
 ## Setup
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run the following commands from the repository root. The lockfile pins the environment to Python 3.12 and the validated dependency versions.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run from the repository root.
 
 ```shell
 uv sync --locked
 ```
 
-On Windows, the bundled `uv.cmd` wrapper is also available. Use `.\uv.cmd` in place of `uv` if you want the project's local cache and Python environment settings.
+Windows users can substitute `.\uv.cmd` for `uv`. See [development setup](docs/DEVELOPMENT_SETUP.md) for environment and output locations.
 
-Place the four CSVs supplied by Spotter in `data/`. Use these filenames, matching the assessment package.
+Place the four input CSVs in your local `data/` directory using the filenames below.
 
 | File | Purpose |
 | --- | --- |
-| `train-test.csv` | 48,000 labeled development loads from January through October 2025 |
-| `validation.csv` | 12,000 November-December loads requiring predictions |
-| `validation-predictions-template.csv` | Required validation IDs and submission column order |
-| `december-chart-inputs.csv` | The 31 dates and fixed shipment details for the December chart |
-
-Keep supplied data in your local checkout. Submit the requested output files separately.
+| `train-test.csv` | Labeled development loads |
+| `validation.csv` | Loads that need batch predictions |
+| `validation-predictions-template.csv` | Expected load IDs and output column order |
+| `december-chart-inputs.csv` | Daily dates and fixed shipment details for the route chart |
 
 ## Reproduce the analysis
 
@@ -35,8 +53,6 @@ uv run --locked python scripts/analyze_error_tail.py
 uv run --locked python scripts/compare_high_rates.py
 ```
 
-The main layer trains on January-August and validates on September-October. The four forward folds expand the training window and validate on later loads. See [development setup](docs/DEVELOPMENT_SETUP.md) for environment and output locations.
-
 ## Refit, predict, and verify
 
 ```shell
@@ -45,11 +61,8 @@ uv run --locked python scripts/generate_predictions.py
 uv run --locked python score.py --predictions validation_predictions.csv --december-predictions outputs/december_chart_inputs.csv
 ```
 
-The final refit uses all 48,000 labeled loads. The prediction script uses that saved pipeline to write `validation_predictions.csv` and `outputs/december_chart_inputs.csv`. Spotter's scorer checks the submissions and creates `scorer_results/candidate_december.png`. The original December template stays in `data/`.
-
-## Submission
-
-- Repository with the solution code, dependencies, and run instructions.
-- `validation_predictions.csv` with exactly `load_id,predicted_rate`.
-- Analytical PDF with the validation approach and the December chart from the supplied scorer.
-- A two- to three-minute Loom with the camera on.
+| Generated file | Contents |
+| --- | --- |
+| `validation_predictions.csv` | One positive USD quote per load, matched by `load_id` |
+| `outputs/december_chart_inputs.csv` | Daily quotes for the fixed shipment |
+| `scorer_results/candidate_december.png` | Plot generated by the included scorer after both CSVs pass validation |
