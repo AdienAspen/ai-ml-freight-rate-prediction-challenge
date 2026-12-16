@@ -1,0 +1,31 @@
+# Local environment and generated Python files
+.venv/
+.tools/
+.pyprojectx/
+.env
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Supplied assessment materials and derived artifacts
+/freight-rate-ml-assessment-1-.pdf
+/data/*.csv
+/data/processed/*
+!/data/processed/.gitkeep
+/outputs/*
+!/outputs/.gitkeep
+/reports/*
+!/reports/.gitkeep
+/scorer_results/
+/validation_predictions.csv
+
+# Local analysis reports and submission preparation
+/docs/CATBOOST_ERROR_TAIL.md
+/docs/DATA_AUDIT_AND_EDA.md
+/docs/HIGH_RATE_COMPARISON.md
+/docs/LOOM_SCRIPT.md
+/docs/MODEL_COMPARISON.md
+/docs/MODEL_SELECTION_AND_REFIT.md
+/docs/PAIRED_MODEL_COMPARISON.md
+/docs/TECHNICAL_EXECUTION_PLAN.md
+/docs/TEMPORAL_VALIDATION.md

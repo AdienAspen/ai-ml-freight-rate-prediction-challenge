@@ -1,0 +1,22 @@
+[project]
+name = "spotter-freight-rate-assessment"
+version = "0.1.0"
+description = "Freight rate regression assessment for Spotter."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "catboost>=1.2,<2",
+    "matplotlib>=3.8,<4",
+    "numpy>=1.26,<3",
+    "pandas>=2.0,<3",
+    "pygam>=0.10,<1",
+    "scikit-learn>=1.6,<2",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.29,<8",
+    "jupyterlab>=4.2,<5",
+]
+
+[tool.uv]
+package = false
